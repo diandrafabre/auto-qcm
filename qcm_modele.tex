@@ -1,0 +1,191 @@
+% =====================================================================
+%  Modèle de QCM pour Auto Multiple Choice (AMC), à utiliser avec amc.sh
+%
+%  À adapter :
+%    - \examtitle, \examdate        titre et date de l'épreuve
+%    - \nbcopies, \nbversions       valeurs par défaut (amc.sh accepte
+%                                   aussi --copies N --versions K, qui
+%                                   sont prioritaires)
+%    - la banque de questions        (section QUESTIONS ci-dessous)
+%    - les consignes                 (en haut de la copie)
+%
+%  Chaque copie mélange l'ordre des questions dans chaque bloc et l'ordre
+%  des réponses dans chaque question.
+% =====================================================================
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+% box          : une question n'est jamais coupée entre deux pages
+% completemulti: ajoute la case « Aucune de ces réponses n'est correcte »
+%                à chaque question
+% francais     : textes d'AMC en français
+\usepackage[box,completemulti,francais]{automultiplechoice}
+
+% ---------------------------------------------------------------------
+% Réglages
+% ---------------------------------------------------------------------
+\providecommand{\nbcopies}{10}      % nombre de copies par défaut
+% Nombre de versions différentes (A, B, C...) : la copie n reçoit la
+% version ((n-1) mod \nbversions). 0 = toutes les copies sont différentes.
+% Maximum : 26.
+\providecommand{\nbversions}{2}
+\newcommand{\examtitle}{Titre de l'épreuve}
+\newcommand{\examdate}{}            % par exemple : 1er décembre 2026
+
+% ---------------------------------------------------------------------
+% Barème (chaque question vaut 1 point)
+%   NB  = nombre de bonnes réponses de la question
+%   NM  = nombre de mauvaises réponses de la question
+%   NBC = bonnes réponses cochées, NMC = mauvaises réponses cochées
+% Chaque bonne case cochée rapporte 1/NB, chaque mauvaise case cochée
+% coûte 1/NM, et une question ne descend jamais sous 0 (p=0).
+% Aucune case cochée : 0 (v=0). Réponse incohérente (« Aucune de ces
+% réponses » cochée avec une autre case) : 0 (e=0).
+% Chaque question doit avoir au moins une \bonne{...}.
+% ---------------------------------------------------------------------
+\scoringDefaultM{formula=NBC/NB-NMC/NM,p=0,v=0,e=0}
+
+% Pas de symbole après « Question N » : toutes les questions sont
+% déclarées multiples, pour ne pas trahir le nombre de bonnes réponses.
+\def\multiSymbole{}
+
+% Graine du hasard : le même fichier donne toujours les mêmes copies.
+\AMCrandomseed{12345}
+
+% ---------------------------------------------------------------------
+% Versions : au début de chaque copie, le générateur aléatoire repart
+% d'une graine qui ne dépend que de la version. Ne pas modifier.
+% ---------------------------------------------------------------------
+\makeatletter
+\newcount\QCMversion
+\newcount\QCMversiontmp
+\newcommand{\versionletter}{}
+\newcommand{\startversion}{%
+  \ifnum\nbversions>0
+    \QCMversion=\AMCStudentNumber\relax
+    \advance\QCMversion by -1\relax
+    \QCMversiontmp=\QCMversion
+    \divide\QCMversiontmp by \nbversions\relax
+    \multiply\QCMversiontmp by \nbversions\relax
+    \advance\QCMversion by -\QCMversiontmp      % indice de version : 0, 1, 2...
+    \AMCrandomseed{\numexpr 100003+151007*\QCMversion\relax}% (< 2^22)
+    \advance\QCMversion by 1\relax
+    \edef\versionletter{Version \@Alph\QCMversion}%
+  \fi}
+\makeatother
+
+% =====================================================================
+%  QUESTIONS
+%  \element{bloc}{...}   range la question dans un bloc
+%  {identifiant}         unique : nomme la colonne de la question dans
+%                        le tableau des notes
+%  \bonne{...}           bonne réponse (au moins une par question)
+%  \mauvaise{...}        mauvaise réponse
+% =====================================================================
+
+\element{general}{
+\begin{questionmult}{capitale}
+  Quelle est la capitale de la France ?
+  \begin{reponses}
+    \bonne{Paris}
+    \mauvaise{Lyon}
+    \mauvaise{Marseille}
+    \mauvaise{Bordeaux}
+  \end{reponses}
+\end{questionmult}
+}
+
+\element{general}{
+\begin{questionmult}{addition}
+  Combien font $2 + 2$ ?
+  \begin{reponses}
+    \bonne{4}
+    \mauvaise{3}
+    \mauvaise{5}
+    \mauvaise{22}
+  \end{reponses}
+\end{questionmult}
+}
+
+% Question avec deux bonnes réponses : cocher les deux rapporte 1 point,
+% une seule rapporte 0,5.
+\element{general}{
+\begin{questionmult}{pairs}
+  Parmi ces nombres, lesquels sont pairs ?
+  \begin{reponses}
+    \bonne{2}
+    \bonne{8}
+    \mauvaise{3}
+    \mauvaise{7}
+  \end{reponses}
+\end{questionmult}
+}
+
+\element{general}{
+\begin{questionmult}{ocean}
+  Quel est le plus grand océan du monde ?
+  \begin{reponses}
+    \bonne{L'océan Pacifique}
+    \mauvaise{L'océan Atlantique}
+    \mauvaise{L'océan Indien}
+    \mauvaise{L'océan Arctique}
+  \end{reponses}
+\end{questionmult}
+}
+
+% =====================================================================
+%  COPIES
+% =====================================================================
+\begin{document}
+
+% \onecopy (et non \exemplaire) : \exemplaire imposerait le français
+% même si l'on retire l'option « francais » ci-dessus.
+\onecopy{\nbcopies}{
+\startversion
+
+%%% En-tête ---------------------------------------------------------
+\noindent{\bf \examtitle} \hfill \examdate\quad{\bf\versionletter}
+
+\vspace{3mm}
+\noindent\namefield{\fbox{\begin{minipage}{.6\linewidth}
+  Nom, prénom :\\[5mm]
+  \null\dotfill\\[1mm]
+\end{minipage}}}
+
+\vspace{4mm}
+\noindent{\small\textbf{Consignes.}
+Cochez les cases entièrement, au stylo noir ou bleu.
+Chaque question peut avoir \textbf{une ou plusieurs} bonnes réponses ; si
+aucune réponse proposée n'est correcte, cochez la dernière case,
+\emph{Aucune de ces réponses n'est correcte}.
+Pour corriger une erreur, passez du correcteur blanc sur la case cochée à
+tort, sans essayer de la redessiner.
+N'écrivez rien d'autre dans les cases, ni dans les marges, ni sur les
+repères aux coins des pages.
+
+\noindent\textbf{Barème.} Chaque question vaut 1 point. Chaque bonne réponse
+cochée rapporte des points, chaque mauvaise réponse cochée en enlève, et une
+question ne peut pas valoir moins de 0.}
+
+\vspace{2mm}\hrule\vspace{2mm}
+
+%%% Questions -------------------------------------------------------
+% Le bloc est recopié depuis la banque avant d'être mélangé : sinon
+% \shufflegroup repartirait de l'ordre laissé par la copie précédente,
+% et deux copies d'une même version seraient différentes.
+% Pour plusieurs blocs dans un ordre fixe, répéter ces 3 lignes avec un
+% autre nom de bloc (par exemple « partie2 » et « partie2copie »), avec un
+% titre au-dessus si besoin. Pour ne pas mélanger un bloc, supprimer la
+% ligne \shufflegroup.
+\cleargroup{generalcopie}\copygroup{general}{generalcopie}
+\shufflegroup{generalcopie}
+\insertgroup{generalcopie}
+
+% Nombre pair de pages par copie, pour l'impression recto-verso.
+\AMCcleardoublepage
+}
+
+\end{document}
