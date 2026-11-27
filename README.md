@@ -12,30 +12,13 @@ Un modèle de QCM et un script pour créer, imprimer et corriger automatiquement
 
 ---
 
-## Sommaire
-
-1. [Contenu](#contenu)
-2. [Installation](#installation)
-3. [Démarrage rapide](#démarrage-rapide)
-4. [Écrire son QCM](#écrire-son-qcm)
-5. [Préparer l'épreuve](#préparer-lépreuve)
-6. [Imprimer](#imprimer)
-7. [Corriger](#corriger)
-8. [Barème](#barème)
-9. [Versions](#versions)
-10. [Le dossier `work/`](#le-dossier-work)
-11. [Dépannage](#dépannage)
-12. [Fonctionnement interne](#fonctionnement-interne)
-
----
-
 ## Contenu
 
 | Fichier | Rôle |
 |---|---|
-| `qcm_modele.tex` | Modèle de sujet : 4 questions d'exemple, barème, consignes et mise en page. À copier et adapter. |
+| `qcm_modele.tex` | Modèle de sujet : 4 questions d'exemple, barème, consignes et mise en page. |
 | `amc.sh` | Script bash qui enchaîne les commandes AMC pour préparer et corriger. |
-| `README.md` | Ce fichier. |
+| `README.md` |  |
 | `.gitignore` | Exclut les dossiers de travail (`work/`) du dépôt. |
 
 Le modèle contient 4 questions d'exemple, dont une à deux bonnes réponses :
@@ -51,7 +34,7 @@ Le modèle contient 4 questions d'exemple, dont une à deux bonnes réponses :
 
 ## Installation
 
-AMC fonctionne sous **Linux** et **macOS** ; le script `amc.sh` a été testé sous Linux. Sous **Windows**, il faut passer par WSL : lancez `wsl --install`, puis suivez les instructions Linux dans le terminal Ubuntu.
+AMC fonctionne sous **Linux** et **macOS** ; le script `amc.sh` a été testé sous Linux. 
 
 ### Ubuntu / Debian et dérivées
 
@@ -60,8 +43,6 @@ sudo apt update
 sudo apt install auto-multiple-choice texlive-latex-extra texlive-fonts-recommended lmodern
 ```
 
-`auto-multiple-choice` installe aussi LaTeX. Les trois autres paquets fournissent ce dont le modèle a besoin.
-
 Vérification (les deux commandes doivent afficher un chemin) :
 
 ```bash
@@ -69,15 +50,11 @@ which auto-multiple-choice
 kpsewhich automultiplechoice.sty
 ```
 
-Puis, dans le dossier du dépôt :
+Dans le dossier du dépôt :
 
 ```bash
 chmod +x amc.sh
 ```
-
-### macOS
-
-Installez AMC en suivant les instructions du site officiel : <https://www.auto-multiple-choice.net>. Le script utilise des options des versions GNU de `realpath` (`-m`) et de `sed`, que les outils fournis avec macOS n'ont pas. Installez les versions GNU (par exemple `brew install coreutils gnu-sed`) et placez-les en tête du `PATH`, ou utilisez l'interface graphique d'AMC.
 
 ### Versions testées
 
